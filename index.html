@@ -325,6 +325,34 @@ body.dashboard-open #routePanel.open{display:block!important;visibility:visible!
 .historyItem b{display:block;margin-bottom:5px}
 .historyItem small{color:#91a8bf;line-height:1.5}
 .accountSectionTitle{font-size:14px;margin:20px 0 8px}
+
+/* Stabilne okna dialogowe na telefonach */
+dialog{
+ position:fixed!important;
+ inset:0!important;
+ margin:auto!important;
+ width:min(480px,calc(100vw - 28px))!important;
+ max-width:calc(100vw - 28px)!important;
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ box-sizing:border-box!important;
+ transform:none!important;
+}
+#accountDialog{width:min(560px,calc(100vw - 28px))!important}
+#authDialog form{margin:0}
+#authDialog label{font-size:14px;line-height:1.35;margin:14px 0}
+#authDialog input{font-size:16px;min-height:48px}
+#authDialog button:not(.x){margin:4px 4px 4px 0;min-height:44px}
+#authDialog .x,#accountDialog .x{position:sticky;top:0;float:right;z-index:2}
+@media(max-width:600px){
+ dialog{padding:18px!important;border-radius:18px!important}
+ #authDialog h2{font-size:27px;margin:10px 0 18px}
+ #authDialog .muted{font-size:14px;line-height:1.45}
+ #authDialog button:not(.x){font-size:14px;padding:11px 13px}
+}
 </style></head><body>
 
 <main><aside id="sidePanel"><p class="eyebrow">ODKRYWAJ POLSKĘ Z INNEJ PERSPEKTYWY</p><h1>Znajdź swój<br><em>następny kadr.</em></h1><p class="muted">Mapa ciekawych lokalizacji do fotografii i planowania wypraw dronem.</p><h3>Kategorie</h3><div id="cats"></div><h3>Miejsca na mapie <small id="count"></small></h3><div id="places"></div><div class="warning"><b>Planujesz lot?</b><p>Przed każdym lotem sprawdź aktualne strefy, wymagania i zgody w oficjalnym systemie PAŻP. MapDron nie zastępuje DroneTower.</p></div></aside><section><div id="map"></div></section></main><div id="routePanel" aria-live="polite"><button id="closeRoute" aria-label="Zamknij">×</button><div class="routeEyebrow">NAWIGACJA</div><h3 id="routeName">Dokąd jedziemy?</h3><div class="destinationSearch"><input id="destinationInput" placeholder="Wpisz adres lub miejscowość" autocomplete="street-address"><button id="searchDestination" type="button">Szukaj</button></div><div id="destinationResults" class="destinationResults" hidden></div><p id="routeMeta">Wpisz dowolny adres w Polsce lub współrzędne GPS.</p><div class="routeStats"><div><small>ODLEGŁOŚĆ</small><b id="routeDistance">—</b></div><div><small>CZAS DOJAZDU</small><b id="routeDuration">—</b></div></div><div id="routeSteps"></div><div id="liveNavControls" hidden><button id="beginLiveNav" class="primary" type="button">Rozpocznij prowadzenie</button><button id="stopLiveNav" type="button" hidden>Zatrzymaj prowadzenie</button><p id="liveNavStatus" aria-live="polite"></p></div><a id="startNavigation" target="_blank" rel="noopener noreferrer">Otwórz trasę w Google Maps ↗</a></div><div id="appError" hidden style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;padding:12px;background:#8b1e1e;color:white;border-radius:10px;font:14px sans-serif"></div><div id="homeDashboard">
