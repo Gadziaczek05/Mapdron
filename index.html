@@ -518,7 +518,7 @@ document.querySelector("#placeForm").onsubmit=async e=>{
  }catch(err){alert("Nie udało się zapisać miejsca: "+(err.message||err))}
  finally{submit.disabled=false;submit.textContent=wasEditing?"Zapisz zmiany":"Zapisz miejsce"}
 };
-async async function deletePlace(p){
+async function deletePlace(p){
  if(!isOwnerPlace(p))return alert("Możesz usuwać wyłącznie własne lokalizacje.");
  if(!confirm('Czy na pewno usunąć miejsce „'+p.name+'”? Tej operacji nie można cofnąć.'))return;
  try{const r=await db.from("places").delete().eq("id",p.id).eq("user_id",user.id).select("id").single();if(r.error)throw r.error;await refresh();alert("Miejsce zostało usunięte.")}
