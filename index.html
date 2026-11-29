@@ -472,7 +472,7 @@ async function searchGeographicPlaces(raw){
    const lat=Number(coords[1]),lon=Number(coords[0]);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
    markers.forEach(marker=>{if(marker._map)map.removeLayer(marker)});markers=[];
    const marker=L.marker([lat,lon]).addTo(map);markers.push(marker);
-   marker.bindPopup("<b>"+esc(name)+"</b><br>"+esc(region)).openPopup();
+   marker.bindPopup("<b>"+esc(name)+"</b><br>"+esc(region)+'<br><button type="button" class="mapPlaceAction" data-geo-route="'+lat+","+lon+'" data-geo-name="'+esc(name)+'">Wyznacz trasę</button>').openPopup();
    map.flyTo([lat,lon],Math.max(map.getZoom(),14));
    document.querySelector("#destinationInput").value=[name,region].filter(Boolean).join(", ");
    geoResults.innerHTML='<div class="geoStatus">Pokazano lokalizację na mapie.</div>';
@@ -640,9 +640,10 @@ async function deletePlace(p){
  catch(err){alert("Nie udało się usunąć miejsca: "+(err.message||err))}
 }
 document.addEventListener("click",e=>{
- const edit=e.target.closest("[data-map-edit]"),del=e.target.closest("[data-map-delete]");
+ const edit=e.target.closest("[data-map-edit]"),del=e.target.closest("[data-map-delete]"),geoRoute=e.target.closest("[data-geo-route]");
  if(edit){const p=places.find(x=>String(x.id)===edit.dataset.mapEdit);if(p)editPlace(p)}
  if(del){const p=places.find(x=>String(x.id)===del.dataset.mapDelete);if(p)deletePlace(p)}
+ if(geoRoute){e.preventDefault();e.stopPropagation();const coords=geoRoute.dataset.geoRoute.split(",").map(Number),name=geoRoute.dataset.geoName||"Wybrane miejsce";if(coords.length===2&&coords.every(Number.isFinite)){home.style.display="none";document.body.classList.remove("dashboard-open");sidePanel.classList.remove("panel-open");setNav("navNavigate");routeToCoordinates(coords[0],coords[1],name)}}
 });
 
 
