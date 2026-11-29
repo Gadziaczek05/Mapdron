@@ -418,6 +418,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function isOwnerPlace(p){return !!user&&!!p&&String(p.user_id||"")===String(user.id||"")} const placeSearch=document.querySelector("#search");
 const geoResults=document.querySelector("#geoResults");
 let geoSearchTimer=null,geoSearchController=null,geoSearchSequence=0;
+const geoSearchButton=document.createElement("button");
+geoSearchButton.type="button";geoSearchButton.id="geoSearchButton";geoSearchButton.textContent="Szukaj";
+placeSearch.insertAdjacentElement("afterend",geoSearchButton);
+Object.assign(geoSearchButton.style,{width:"100%",margin:"0 0 10px",padding:"11px",background:"#087bd0",border:"0",borderRadius:"10px",color:"#fff",fontWeight:"700"});
 function geoFeatureFromNominatim(item){
  const a=item.address||{},name=item.name||a.road||a.suburb||a.city||a.town||a.village||item.display_name?.split(",")[0]||"Wybrane miejsce";
  const p={name,street:a.road||"",housenumber:a.house_number||"",postcode:a.postcode||"",city:a.city||a.town||a.village||a.municipality||a.county||"",state:a.state||"",country:a.country||"Polska"};
@@ -432,26 +436,29 @@ function geoFeatureLabel(feature){
 async function searchGeographicPlaces(raw){
  const term=String(raw||"").trim(),sequence=++geoSearchSequence;
  if(geoSearchController)geoSearchController.abort();
- if(term.length<3){geoResults.innerHTML="";return}
- geoResults.innerHTML='<div class="geoStatus">Szukam miejscowości i adresów…</div>';
+ if(term.length<2){geoResults.innerHTML='<div class="geoStatus">Wpisz przynajmniej 2 znaki.</div>';return}
+ geoResults.style.display="flex";
+ geoResults.style.minHeight="34px";
+ geoResults.innerHTML='<div class="geoStatus">Szukam: '+esc(term)+'…</div>';
+ geoSearchButton.disabled=true;geoSearchButton.textContent="Szukam…";
  geoSearchController=new AbortController();
  const signal=geoSearchController.signal;
  try{
-  const center=map.getCenter();
-  const photonUrl="https://photon.komoot.io/api/?q="+encodeURIComponent(term)+"&lang=pl&limit=6&lat="+center.lat+"&lon="+center.lng+"&zoom="+map.getZoom();
   let features=[];
+  const nominatimUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=7&countrycodes=pl&q="+encodeURIComponent(term);
   try{
-   const response=await fetch(photonUrl,{signal,headers:{"Accept":"application/json"}});
-   if(!response.ok)throw new Error("Photon unavailable");
+   const response=await fetch(nominatimUrl,{signal,headers:{"Accept":"application/json"}});
+   if(!response.ok)throw new Error("Nominatim unavailable");
    const data=await response.json();
-   features=(data.features||[]).filter(f=>Array.isArray(f.geometry?.coordinates)&&f.geometry.coordinates.length===2);
+   features=(data||[]).map(geoFeatureFromNominatim).filter(f=>Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1]));
   }catch(error){
    if(signal.aborted)throw error;
-   const fallbackUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=pl&q="+encodeURIComponent(term);
-   const fallback=await fetch(fallbackUrl,{signal,headers:{"Accept":"application/json"}});
-   if(!fallback.ok)throw new Error("Geocoding unavailable");
-   const data=await fallback.json();
-   features=(data||[]).map(geoFeatureFromNominatim).filter(f=>Number.isFinite(f.geometry.coordinates[0])&&Number.isFinite(f.geometry.coordinates[1]));
+   const center=map.getCenter();
+   const photonUrl="https://photon.komoot.io/api/?q="+encodeURIComponent(term)+"&lang=pl&limit=7&lat="+center.lat+"&lon="+center.lng+"&zoom="+map.getZoom();
+   const response=await fetch(photonUrl,{signal,headers:{"Accept":"application/json"}});
+   if(!response.ok)throw new Error("Geocoding unavailable");
+   const data=await response.json();
+   features=(data.features||[]).filter(f=>Array.isArray(f.geometry?.coordinates)&&f.geometry.coordinates.length===2);
   }
   if(sequence!==geoSearchSequence||signal.aborted)return;
   if(!features.length){geoResults.innerHTML='<div class="geoStatus">Nie znaleziono adresu ani miejscowości. Spróbuj wpisać pełniejszą nazwę.</div>';return}
@@ -462,30 +469,30 @@ async function searchGeographicPlaces(raw){
   geoResults.querySelectorAll("[data-geo-index]").forEach(button=>button.addEventListener("click",()=>{
    const feature=features[Number(button.dataset.geoIndex)],p=feature.properties||{},coords=feature.geometry.coordinates;
    const name=p.name||p.street||p.city||"Wybrane miejsce",region=[p.city,p.state,p.country].filter(Boolean).join(", ");
-   const lat=Number(coords[1]),lon=Number(coords[0]);
-   if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
-   markers.forEach(marker=>{if(marker._map)map.removeLayer(marker)});
-   markers=[];
-   const marker=L.marker([lat,lon]).addTo(map);
-   markers.push(marker);
+   const lat=Number(coords[1]),lon=Number(coords[0]);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;
+   markers.forEach(marker=>{if(marker._map)map.removeLayer(marker)});markers=[];
+   const marker=L.marker([lat,lon]).addTo(map);markers.push(marker);
    marker.bindPopup("<b>"+esc(name)+"</b><br>"+esc(region)).openPopup();
    map.flyTo([lat,lon],Math.max(map.getZoom(),14));
    document.querySelector("#destinationInput").value=[name,region].filter(Boolean).join(", ");
-   geoResults.innerHTML='<div class="geoStatus">Pokazano lokalizację na mapie. Możesz wpisać kolejne miejsce.</div>';
-   setTimeout(()=>map.invalidateSize(),200);
+   geoResults.innerHTML='<div class="geoStatus">Pokazano lokalizację na mapie.</div>';
   }));
  }catch(error){
-  if(error.name!=="AbortError"&&sequence===geoSearchSequence)geoResults.innerHTML='<div class="geoStatus">Wyszukiwanie chwilowo niedostępne. Sprawdź połączenie i spróbuj ponownie.</div>';
+  if(error.name!=="AbortError"&&sequence===geoSearchSequence)geoResults.innerHTML='<div class="geoStatus">Nie udało się połączyć z wyszukiwarką map. Sprawdź internet i spróbuj ponownie.</div>';
+ }finally{
+  if(sequence===geoSearchSequence){geoSearchButton.disabled=false;geoSearchButton.textContent="Szukaj"}
  }
 }
+function runPlaceSearch(){query=placeSearch.value.trim().toLowerCase();render();searchGeographicPlaces(placeSearch.value)}
+geoSearchButton.addEventListener("click",runPlaceSearch);
 placeSearch.addEventListener("input",()=>{
- query=placeSearch.value.trim().toLowerCase();
- render();
+ query=placeSearch.value.trim().toLowerCase();render();
  clearTimeout(geoSearchTimer);
- geoSearchTimer=setTimeout(()=>searchGeographicPlaces(placeSearch.value),350);
+ geoSearchTimer=setTimeout(()=>searchGeographicPlaces(placeSearch.value),700);
 });
-placeSearch.addEventListener("search",()=>{query=placeSearch.value.trim().toLowerCase();render();searchGeographicPlaces(placeSearch.value)});
-if(placeSearch.value.trim().length>=3)setTimeout(()=>searchGeographicPlaces(placeSearch.value),250);
+placeSearch.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();clearTimeout(geoSearchTimer);runPlaceSearch()}});
+placeSearch.addEventListener("change",runPlaceSearch);
+placeSearch.addEventListener("search",runPlaceSearch);
 function visible(){return [...seed,...places].filter(p=>(!favoritesOnly||favs.has(String(p.id)))&&(filter==="all"||p.category===filter)&&(p.name+" "+(p.region||"")+" "+(p.description||"")).toLowerCase().includes(query))}
 let activeRouteLine=null,activeRoute=null,liveWatchId=null,livePositionMarker=null,liveStepIndex=0,lastVoiceKey="",offRouteCount=0,rerouteBusy=false;
 let liveTrip=null;
