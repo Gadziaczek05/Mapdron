@@ -476,6 +476,8 @@ async function searchGeographicPlaces(raw){
    map.flyTo([lat,lon],Math.max(map.getZoom(),14));
    document.querySelector("#destinationInput").value=[name,region].filter(Boolean).join(", ");
    geoResults.innerHTML='<div class="geoStatus">Pokazano lokalizację na mapie.</div>';
+   sidePanel.classList.remove("panel-open");
+   setNav("navMap");
   }));
  }catch(error){
   if(error.name!=="AbortError"&&sequence===geoSearchSequence)geoResults.innerHTML='<div class="geoStatus">Nie udało się połączyć z wyszukiwarką map. Sprawdź internet i spróbuj ponownie.</div>';
