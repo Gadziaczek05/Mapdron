@@ -416,8 +416,9 @@ let places=[],user=null,favs=new Set(),filter="all",query="",markers=[],favorite
 const map=L.map("map",{zoomControl:false}).setView([52.05,19.35],6);L.control.zoom({position:"topright"}).addTo(map);setTimeout(()=>map.invalidateSize(),250);window.addEventListener("resize",()=>map.invalidateSize());
 const standardMap=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,subdomains:"abc",attribution:"© OpenStreetMap"});
 const satelliteMap=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"});
+const terrainMap=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,subdomains:"abc",attribution:'Map data: © <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'});
 standardMap.addTo(map);
-L.control.layers({"Mapa standardowa":standardMap,"Satelitarna":satelliteMap},null,{position:"topright",collapsed:true}).addTo(map);
+L.control.layers({"Mapa standardowa":standardMap,"Satelitarna":satelliteMap,"Topograficzna (wysokość terenu)":terrainMap},null,{position:"topright",collapsed:true}).addTo(map);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function isOwnerPlace(p){return !!user&&!!p&&String(p.user_id||"")===String(user.id||"")} const placeSearch=document.querySelector("#search");
 const geoResults=document.querySelector("#geoResults");
