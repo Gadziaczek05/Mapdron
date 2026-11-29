@@ -380,6 +380,15 @@ body.dashboard-open main>aside.panel-open{
 .placeManage{display:flex;gap:6px;flex:0 0 100%;padding-left:4px}
 .placeManage .placeAction{display:inline-flex!important;visibility:visible!important;opacity:1!important;min-height:34px;padding:6px 12px;align-items:center;justify-content:center}
 .placeManage .placeAction.danger{border-color:#a84450;color:#ffb5bd}
+
+/* Wyszukiwarka Miejsca pozostaje wewnątrz panelu na każdej szerokości ekranu */
+#sidePanel #search{
+ position:relative!important;display:block!important;visibility:visible!important;
+ left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ width:100%!important;max-width:100%!important;height:46px!important;
+ margin:12px 0 10px!important;box-sizing:border-box!important;
+}
+#sidePanel #geoResults{position:relative!important;left:auto!important;right:auto!important;width:100%!important;max-width:100%!important}
 </style></head><body>
 
 <main><aside id="sidePanel"><button id="closePlaces" type="button" aria-label="Zamknij miejsca">×</button><p class="eyebrow">ODKRYWAJ POLSKĘ Z INNEJ PERSPEKTYWY</p><h1>Znajdź swój<br><em>następny kadr.</em></h1><p class="muted">Mapa ciekawych lokalizacji do fotografii i planowania wypraw dronem.</p><input id="search" type="search" placeholder="Szukaj miejsca, miejscowości lub adresu..." autocomplete="off" aria-label="Szukaj miejsc"><div id="geoResults" class="geoResults" aria-live="polite"></div><h3>Kategorie</h3><div id="cats"></div><h3>Miejsca na mapie <small id="count"></small></h3><div id="places"></div><div class="warning"><b>Planujesz lot?</b><p>Przed każdym lotem sprawdź aktualne strefy, wymagania i zgody w oficjalnym systemie PAŻP. MapDron nie zastępuje DroneTower.</p></div></aside><section><div id="map"></div></section></main><div id="routePanel" aria-live="polite"><button id="closeRoute" aria-label="Zamknij">×</button><div class="routeEyebrow">NAWIGACJA</div><h3 id="routeName">Dokąd jedziemy?</h3><div class="destinationSearch"><input id="destinationInput" placeholder="Wpisz adres lub miejscowość" autocomplete="street-address"><button id="searchDestination" type="button">Szukaj</button></div><div id="destinationResults" class="destinationResults" hidden></div><p id="routeMeta">Wpisz dowolny adres w Polsce lub współrzędne GPS.</p><div class="routeStats"><div><small>ODLEGŁOŚĆ</small><b id="routeDistance">—</b></div><div><small>CZAS DOJAZDU</small><b id="routeDuration">—</b></div></div><div id="routeSteps"></div><div id="liveNavControls" hidden><button id="beginLiveNav" class="primary" type="button">Rozpocznij prowadzenie</button><button id="stopLiveNav" type="button" hidden>Zatrzymaj prowadzenie</button><p id="liveNavStatus" aria-live="polite"></p></div><a id="startNavigation" target="_blank" rel="noopener noreferrer">Otwórz trasę w Google Maps ↗</a></div><div id="appError" hidden style="position:fixed;z-index:99999;top:10px;left:10px;right:10px;padding:12px;background:#8b1e1e;color:white;border-radius:10px;font:14px sans-serif"></div><div id="homeDashboard">
