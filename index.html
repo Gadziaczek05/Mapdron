@@ -450,7 +450,7 @@ const home=document.querySelector("#homeDashboard");
 
 
 
-function openMapView(){home.style.display="none";document.body.classList.remove("dashboard-open");setTimeout(()=>map.invalidateSize(),120)}
+function openMapView(){home.style.display="block";document.body.classList.add("dashboard-open");homeSheet.classList.add("collapsed");sheetHandle.setAttribute("aria-expanded","false");sheetHandle.setAttribute("aria-label","Rozwiń panel");sheetHandle.title="Rozwiń panel";setTimeout(()=>map.invalidateSize(true),120)}
 function openHome(){home.style.display="block";document.body.classList.add("dashboard-open");setTimeout(()=>{map.invalidateSize(true);map.setView([52.05,19.35],6)},350);sidePanel.classList.remove("panel-open");document.querySelector("#routePanel").classList.remove("open");setNav("");}
 document.body.classList.add("dashboard-open");
 
